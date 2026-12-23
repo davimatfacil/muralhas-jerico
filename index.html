@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d1626">
+<title>Muralhas de Jericó: pinball de Josué 6</title>
+<meta name="claude:search" content="Jogo de pinball bíblico para celular e computador, baseado em Josué 6. A bolinha dá voltas ao redor da cidade murada de Jericó, acerta torres e trombetas; a cada volta passa um dia e no sétimo dia a muralha cai e começa uma fase bônus com a casa de Raabe. Mesa noturna no deserto, com alavancas controladas por toque ou teclado. Também conhecido como fliperama ou jogo de bolinha.">
+<style>
+  html, body { margin: 0; height: 100%; background: #0d1626; color: #f3e9d2;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  #jogo { position: fixed; inset: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #hud { width: 100%; max-width: 460px; display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; padding: 6px 10px; box-sizing: border-box; font-size: 14px; }
+  #hud .bloco { display: flex; flex-direction: column; line-height: 1.15; }
+  #hud .rot { font-size: 11px; opacity: .7; text-transform: uppercase; letter-spacing: .04em; }
+  #hud .val { font-weight: 700; font-size: 17px; }
+  #dias { display: flex; gap: 3px; margin-top: 3px; }
+  #dias span { width: 10px; height: 10px; border-radius: 2px; background: #3a4560; display: inline-block; }
+  #dias span.on { background: #ffd34d; box-shadow: 0 0 6px #ffd34d; }
+  #hud button { background: #26324d; color: #f3e9d2; border: 1px solid #4a5675; border-radius: 8px;
+    font-size: 16px; width: 36px; height: 34px; padding: 0; cursor: pointer; }
+  #palco { flex: 1; width: 100%; display: flex; align-items: flex-start; justify-content: center; }
+  canvas { display: block; touch-action: none; }
+  /* Cartão de explicação: fica fora do #jogo, então a rolagem funciona no celular */
+  #cartao { position: fixed; inset: 0; background: rgba(5, 10, 20, .78); display: flex;
+    align-items: flex-start; justify-content: center; z-index: 10; padding-top: 10px; box-sizing: border-box; }
+  #cartao.escondido { display: none; }
+  #cartao .caixa { width: calc(100% - 20px); max-width: 440px; max-height: 80vh; max-height: 80dvh;
+    overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y;
+    background: #f6ecd6; color: #2b2116; border-radius: 14px; padding: 0 16px 14px; box-sizing: border-box;
+    box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+  #cartao .topo { position: sticky; top: 0; background: #f6ecd6; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px; padding: 12px 0 8px; border-bottom: 1px solid #e2d2ad; }
+  #cartao h1 { font-size: 19px; margin: 0; color: #6b3b12; line-height: 1.15; }
+  #cartao .sub { margin: 2px 0 0; font-size: 13px; color: #7a6248; }
+  #cartao details { margin-top: 10px; }
+  #cartao summary { font-size: 15px; font-weight: 700; color: #6b3b12; cursor: pointer; padding: 6px 0; }
+  #cartao h2 { font-size: 16px; margin: 14px 0 6px; color: #6b3b12; }
+  #cartao p, #cartao li { font-size: 14.5px; line-height: 1.45; }
+  #cartao ul { padding-left: 20px; margin: 6px 0; }
+  #cartao li { margin-bottom: 4px; }
+  #cartao .licao { background: #efe0bd; border-left: 4px solid #b7791f; padding: 8px 10px; border-radius: 6px; }
+  #cartao .cordao { color: #b3261e; font-weight: 700; }
+  #btnComecar { flex: none; padding: 12px 18px; min-height: 46px; font-size: 16px; font-weight: 700;
+    background: #b7791f; color: #fff; border: 0; border-radius: 10px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="jogo">
+  <div id="hud">
+    <div class="bloco"><span class="rot">Pontos</span><span class="val" id="hPontos">0</span></div>
+    <div class="bloco"><span class="rot" id="hDiaTxt">Dia 0 de 7</span><div id="dias"></div></div>
+    <div class="bloco"><span class="rot">Bolas</span><span class="val" id="hBolas">3</span></div>
+    <button id="btnSom" aria-label="Ligar ou desligar o som">♪</button>
+    <button id="btnAjuda" aria-label="Como jogar">?</button>
+  </div>
+  <div id="palco"><canvas id="tela"></canvas></div>
+</div>
+
+<div id="cartao">
+  <div class="caixa">
+    <div class="topo">
+      <div><h1>Muralhas de Jericó</h1><p class="sub">Um pinball de Josué 6</p></div>
+      <button id="btnComecar">Começar</button>
+    </div>
+
+    <h2>Como jogar</h2>
+    <ul>
+      <li><b>No celular:</b> toque na metade esquerda da tela para mexer a alavanca da esquerda, e na metade direita para a da direita.</li>
+      <li><b>No computador:</b> setas ← e → (ou as teclas Z e M).</li>
+      <li><b>Lançar a bolinha:</b> segure o dedo na tela (ou a barra de espaço) e solte. Quanto mais tempo segurar, mais forte ela sai.</li>
+      <li><b>Dar a volta:</b> faça a bolinha rodear a cidade. O anel de passos em volta da muralha vai acendendo, e cada volta completa conta um dia.</li>
+      <li><b>As 7 torres:</b> acerte as torres da muralha para ganhar pontos. Acendendo as sete, você ganha um bônus.</li>
+      <li><b>Sétimo dia:</b> a muralha cai e começa a fase bônus: 25 segundos com pontos em dobro. Acerte a casa de Raabe, a do <span class="cordao">cordão vermelho</span>, para salvar a família dela.</li>
+      <li>Você tem 3 bolinhas. Se a bolinha cair logo depois do lançamento, ela volta.</li>
+    </ul>
+
+    <details>
+    <summary>A história (Josué 6)</summary>
+    <p>Deus mandou Josué e o povo rodearem Jericó uma vez por dia, durante seis dias, com sete sacerdotes tocando trombetas de chifre de carneiro à frente da arca. No sétimo dia, deram sete voltas. Os sacerdotes tocaram, o povo gritou e a muralha caiu (Josué 6:2-5 e 6:15-20).</p>
+    <p>Raabe, que tinha escondido os espias e amarrado um <span class="cordao">cordão vermelho</span> na janela, foi salva com toda a sua família (Josué 2:18 e 6:22-25).</p>
+    <p>No jogo, cada volta vale um dia, para a partida não ficar longa demais.</p>
+    <p class="licao"><b>Para pensar:</b> Hebreus 11:30 diz que foi pela fé que os muros de Jericó caíram, depois de rodeados por sete dias. O plano parecia estranho, mas o povo confiou e obedeceu.</p>
+    </details>
+    <p class="sub" style="margin-top:10px">Toque fora deste cartão ou em Começar para jogar.</p>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   MURALHAS DE JERICÓ: pinball bíblico (Josué 6)
+   Arquivo único: HTML + CSS + JavaScript, sem bibliotecas.
+
+   Ideia da física (explicada também na mensagem da prévia):
+   1) Gravidade: a cada passo de tempo dt, vy = vy + g*dt e depois
+      x = x + vx*dt, y = y + vy*dt  (método de Euler semi-implícito).
+   2) Batida numa parede: n é o vetor normal (unitário, perpendicular
+      à parede). A parte da velocidade "contra" a parede é vn = v·n.
+      Nova velocidade: v' = v − (1+e)·vn·n, com e = coeficiente de
+      restituição (0 = gruda, 1 = quica perfeito).
+   3) Alavanca: a ponta da alavanca se move com velocidade ω×r.
+      Usamos a velocidade RELATIVA (bola − alavanca) na mesma fórmula.
+   4) Volta na cidade: θ = atan2(y − yc, x − xc). Somamos os Δθ;
+      quando a soma passa de 2π (360°), a bolinha deu uma volta.
+   ===================================================================== */
+
+const W = 400, H = 720;          // tamanho lógico da mesa
+const CX = 186.5;                // centro horizontal do campo (sem a canaleta)
+const BR = 9;                    // raio da bolinha
+const DT = 1 / 360;              // passo de física: 360 vezes por segundo
+const VMAX = 2300;               // limite de velocidade
+let G = 1050;                    // gravidade (unidades da mesa por s²)
+
+const cidade = { x: CX, y: 262, r: 50 };
+const ARCO = { x: 201.5, y: 190, r: 186.5 };
+const LANCA = { x: 373, y: 700 - BR }; // posição da bolinha no lançador
+
+/* ---------- Segmentos (paredes) ---------- */
+const segs = [];
+function seg(ax, ay, bx, by, e = 0.55, kick = 0, tipo = "parede") {
+  segs.push({ ax, ay, bx, by, e, kick, tipo, flash: 0 });
+}
+seg(15, 190, 15, 505);                 // parede esquerda
+seg(388, 190, 388, 700);               // parede direita (externa)
+seg(358, 300, 358, 700, 0.4);          // divisória da canaleta de lançamento
+seg(358, 700, 388, 700, 0.1);          // fundo da canaleta
+for (let i = 0; i < 28; i++) {         // arco de cima, em 28 pedaços retos
+  const a1 = Math.PI + Math.PI * i / 28, a2 = Math.PI + Math.PI * (i + 1) / 28;
+  seg(ARCO.x + ARCO.r * Math.cos(a1), ARCO.y + ARCO.r * Math.sin(a1),
+      ARCO.x + ARCO.r * Math.cos(a2), ARCO.y + ARCO.r * Math.sin(a2), 0.5, 0, "arco");
+}
+seg(15, 505, 118.5, 602);                // guia esquerda até a alavanca
+seg(358, 505, 254.5, 602);               // guia direita até a alavanca
+// estilingues (triângulos que chutam a bolinha)
+const slings = [
+  [[50, 440], [50, 500], [98, 548]],
+  [[323, 440], [323, 500], [275, 548]],
+];
+for (const [p1, p2, p3] of slings) {
+  seg(p1[0], p1[1], p3[0], p3[1], 0.5, 420, "sling");
+  seg(p1[0], p1[1], p2[0], p2[1], 0.5);
+  seg(p2[0], p2[1], p3[0], p3[1], 0.5);
+}
+
+/* ---------- Círculos (trombetas, torres, cidade, casa de Raabe) ---------- */
+const trombetas = [
+  { x: 72, y: 175, r: 20, flash: 0 },
+  { x: 301, y: 175, r: 20, flash: 0 },
+  { x: CX, y: 118, r: 18, flash: 0 },
+];
+const torres = [];
+for (let k = 0; k < 7; k++) {
+  const a = -Math.PI / 2 + k * 2 * Math.PI / 7;
+  torres.push({ a, x: cidade.x + (cidade.r + 2) * Math.cos(a), y: cidade.y + (cidade.r + 2) * Math.sin(a), r: 10, acesa: false, flash: 0 });
+}
+const raabe = { x: cidade.x, y: cidade.y, r: 16, ativa: false, salva: false, flash: 0 };
+
+/* ---------- Alavancas (flippers) ---------- */
+function criaAlavanca(px, py, repouso, cima) {
+  return { px, py, len: 58, r0: 10, r1: 6, repouso, cima, a: repouso, w: 0, ativo: false };
+}
+const alavancas = [
+  criaAlavanca(116.5, 612, 0.5, -0.5),                       // esquerda
+  criaAlavanca(256.5, 612, Math.PI - 0.5, Math.PI + 0.5),    // direita
+];
+
+/* ---------- Estado do jogo ---------- */
+const bola = { x: LANCA.x, y: LANCA.y, vx: 0, vy: 0 };
+let estado = "menu";      // menu | pronta | jogo | fim
+let pausado = true;
+let pontos = 0, bolas = 3, dia = 0, rodada = 1, recorde = 0;
+let mult = 1;
+let muralha = "de pe";    // de pe | caindo | caida
+let tQueda = 0, bonusFim = 0, salvaAte = 0, tempo = 0, paradoT = 0, tremor = 0;
+let angAnt = null, acum = 0;      // soma dos ângulos em volta da cidade
+let carga = 0, carregando = false;
+let pedras = [];
+let msgs = [];
+let tFim = 0;
+let resgates = 0;
+let derrubadas = 0;   // quantas cidades caíram nesta partida
+
+const ev = { som: () => {}, hud: () => {} }; // ganchos para som e placar
+
+function mensagem(txt, dur = 2.4) { msgs.push({ txt, t: dur, dur }); if (msgs.length > 3) msgs.shift(); }
+function somaPontos(p) { pontos += p * mult; ev.hud(); }
+
+function novaPartida() {
+  pontos = 0; bolas = 3; dia = 0; rodada = 1; mult = 1; G = 1050;
+  muralha = "de pe"; pedras = []; raabe.ativa = false; raabe.salva = false; derrubadas = 0;
+  torres.forEach(t => t.acesa = false);
+  acum = 0; angAnt = null; msgs = [];
+  prepararBola();
+  ev.hud();
+}
+function prepararBola() {
+  bola.x = LANCA.x; bola.y = LANCA.y; bola.vx = 0; bola.vy = 0;
+  estado = "pronta"; carga = 0; angAnt = null; paradoT = 0;
+}
+function lancar() {
+  if (estado !== "pronta") return;
+  bola.vy = -(1200 + 450 * carga);  // de 1200 a 1650 unidades/s para cima
+  bola.vx = 0;
+  estado = "jogo";
+  salvaAte = tempo + 4;             // 4 segundos de "bola salva"
+  carga = 0; carregando = false;
+  ev.som("lanca");
+}
+
+/* ---------- Colisões ---------- */
+// Responde à colisão com normal (nx, ny) e velocidade da superfície (sx, sy).
+function rebate(nx, ny, e, sx = 0, sy = 0) {
+  const rvx = bola.vx - sx, rvy = bola.vy - sy;
+  const vn = rvx * nx + rvy * ny;            // v·n (velocidade relativa na direção da normal)
+  if (vn < 0) {                              // só se estiver indo contra a superfície
+    bola.vx -= (1 + e) * vn * nx;            // v' = v − (1+e)(v·n)n
+    bola.vy -= (1 + e) * vn * ny;
+    // um pouco de atrito ao longo da superfície
+    const tx = -ny, ty = nx;
+    const vt = (bola.vx - sx) * tx + (bola.vy - sy) * ty;
+    bola.vx -= 0.02 * vt * tx; bola.vy -= 0.02 * vt * ty;
+  }
+  return vn;
+}
+function pontoMaisProximo(ax, ay, bx, by, px, py) {
+  const dx = bx - ax, dy = by - ay;
+  let t = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy);
+  t = Math.max(0, Math.min(1, t));
+  return [ax + t * dx, ay + t * dy, t];
+}
+function colideSegmento(s) {
+  const [qx, qy] = pontoMaisProximo(s.ax, s.ay, s.bx, s.by, bola.x, bola.y);
+  let dx = bola.x - qx, dy = bola.y - qy;
+  const d2 = dx * dx + dy * dy;
+  if (d2 >= BR * BR || d2 === 0) return false;
+  const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+  bola.x = qx + nx * BR; bola.y = qy + ny * BR;  // empurra para fora
+  const vn = rebate(nx, ny, s.e);
+  if (s.kick && vn < -60) {                       // estilingue: chute extra
+    bola.vx += nx * s.kick; bola.vy += ny * s.kick;
+    s.flash = 0.15; somaPontos(10); ev.som("sling");
+  }
+  return true;
+}
+function colideCirculo(c, e) {
+  const dx = bola.x - c.x, dy = bola.y - c.y;
+  const rr = c.r + BR, d2 = dx * dx + dy * dy;
+  if (d2 >= rr * rr) return null;
+  const d = Math.sqrt(d2) || 0.001, nx = dx / d, ny = dy / d;
+  bola.x = c.x + nx * rr; bola.y = c.y + ny * rr;
+  const vn = rebate(nx, ny, e);
+  return { nx, ny, vn };
+}
+function colideAlavanca(f) {
+  const tx = f.px + f.len * Math.cos(f.a), ty = f.py + f.len * Math.sin(f.a);
+  const [qx, qy, t] = pontoMaisProximo(f.px, f.py, tx, ty, bola.x, bola.y);
+  const raio = f.r0 + (f.r1 - f.r0) * t;          // a alavanca afina na ponta
+  const dx = bola.x - qx, dy = bola.y - qy, d2 = dx * dx + dy * dy, rr = raio + BR;
+  if (d2 >= rr * rr || d2 === 0) return;
+  const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+  bola.x = qx + nx * rr; bola.y = qy + ny * rr;
+  // velocidade do ponto da alavanca: ω × r  →  (−ω·ry, ω·rx)
+  const sx = -f.w * (qy - f.py), sy = f.w * (qx - f.px);
+  rebate(nx, ny, 0.3, sx, sy);
+}
+
+/* ---------- Um passo de física (dt = 1/360 s) ---------- */
+function passo(dt) {
+  tempo += dt;
+  // alavancas giram em direção ao alvo
+  for (const f of alavancas) {
+    const alvo = f.ativo ? f.cima : f.repouso;
+    const vel = f.ativo ? 24 : 14;                  // rad/s
+    const ant = f.a, dif = alvo - f.a, p = vel * dt;
+    f.a = Math.abs(dif) <= p ? alvo : f.a + Math.sign(dif) * p;
+    f.w = (f.a - ant) / dt;
+  }
+  if (estado === "pronta") {
+    if (carregando) carga = Math.min(1, carga + dt * 1.1);
+    return;
+  }
+  if (estado !== "jogo") return;
+
+  // 1) gravidade e movimento
+  bola.vy += G * dt;
+  bola.vx *= (1 - 0.04 * dt); bola.vy *= (1 - 0.04 * dt);
+  const v = Math.hypot(bola.vx, bola.vy);
+  if (v > VMAX) { bola.vx *= VMAX / v; bola.vy *= VMAX / v; }
+  bola.x += bola.vx * dt; bola.y += bola.vy * dt;
+
+  // 2) colisões
+  for (const s of segs) colideSegmento(s);
+  for (const f of alavancas) colideAlavanca(f);
+  for (const b of trombetas) {
+    const c = colideCirculo(b, 0.5);
+    if (c) {
+      // a trombeta empurra a bolinha para longe com pelo menos 700 unidades/s
+      const vn = bola.vx * c.nx + bola.vy * c.ny;
+      if (vn < 700) { bola.vx += (700 - vn) * c.nx; bola.vy += (700 - vn) * c.ny; }
+      if (b.flash <= 0) { somaPontos(50); ev.som("trombeta"); }
+      b.flash = 0.18;
+    }
+  }
+  if (muralha === "de pe") {
+    colideCirculo(cidade, 0.45);
+    for (const t of torres) {
+      const c = colideCirculo(t, 0.7);
+      if (c && t.flash <= 0) {
+        t.flash = 0.3; somaPontos(t.acesa ? 50 : 150); ev.som("torre");
+        if (!t.acesa) {
+          t.acesa = true;
+          if (torres.every(x => x.acesa)) {
+            somaPontos(2500); mensagem("Sete sacerdotes, sete trombetas! +2500");
+            ev.som("shofar");
+            setTimeout(() => torres.forEach(x => x.acesa = false), 900);
+          }
+        }
+      }
+    }
+    contaVolta();
+  } else if (raabe.ativa) {
+    const c = colideCirculo(raabe, 0.6);
+    if (c && !raabe.salva) {
+      raabe.salva = true; raabe.flash = 1.5; somaPontos(5000);
+      mensagem("Família de Raabe salva! (Js 6:25) +5000", 3);
+      ev.som("raabe");
+    }
+  }
+
+  // 3) bolinha parada fora das alavancas? o chão treme
+  const segurando = bola.y > 560 && (alavancas[0].ativo || alavancas[1].ativo); // bolinha "no colo" da alavanca vale
+  if (Math.hypot(bola.vx, bola.vy) < 18 && !segurando && bola.x < 358) {
+    paradoT += dt;
+    if (paradoT > 1.2) {
+      bola.vy = -560; bola.vx = (bola.x < CX ? 1 : -1) * (120 + Math.random() * 160);
+      paradoT = 0; tremor = 0.3; resgates++; mensagem("O chão tremeu!", 1.5);
+    }
+  } else paradoT = 0;
+
+  // 4) voltou para o lançador?
+  if (bola.x > 358 && bola.y > LANCA.y - 4 && Math.abs(bola.vy) < 40) {
+    bola.x = LANCA.x; bola.y = LANCA.y; bola.vx = bola.vy = 0;
+    estado = "pronta"; carga = 0; angAnt = null;
+  }
+
+  // 5) caiu no buraco
+  if (bola.y > H + 20) perdeuBola();
+}
+
+/* ---------- A volta em torno da cidade ---------- */
+function contaVolta() {
+  const ang = Math.atan2(bola.y - cidade.y, bola.x - cidade.x);
+  if (angAnt !== null) {
+    let d = ang - angAnt;                 // Δθ, ajustado para ficar entre −π e π
+    if (d > Math.PI) d -= 2 * Math.PI;
+    if (d < -Math.PI) d += 2 * Math.PI;
+    acum += d;
+  }
+  angAnt = ang;
+  if (Math.abs(acum) >= 2 * Math.PI) {    // somou 360°: uma volta completa
+    acum -= Math.sign(acum) * 2 * Math.PI;
+    completarVolta();
+  }
+}
+function completarVolta() {
+  dia++;
+  somaPontos(400 * dia);
+  ev.som("shofar");
+  if (dia >= 7) derrubarMuralha();
+  else mensagem(`Dia ${dia}: uma volta ao redor da cidade`);
+  ev.hud();
+}
+function derrubarMuralha() {
+  muralha = "caindo"; tQueda = 0; tremor = 0.8; acum = 0; derrubadas++;
+  mensagem("Sétimo dia! O povo gritou e a muralha caiu! (Js 6:20)", 3.2);
+  ev.som("queda");
+  pedras = [];
+  for (let i = 0; i < 46; i++) {
+    const a = Math.random() * Math.PI * 2, r = cidade.r - 6 + Math.random() * 14;
+    pedras.push({
+      x: cidade.x + r * Math.cos(a), y: cidade.y + r * Math.sin(a),
+      vx: Math.cos(a) * (40 + Math.random() * 90), vy: Math.sin(a) * 50 - 60 - Math.random() * 120,
+      rot: Math.random() * 6, vr: (Math.random() - 0.5) * 8, s: 5 + Math.random() * 7,
+      chao: cidade.y + r * Math.sin(a) + 20 + Math.random() * 20,
+    });
+  }
+  bolas++; somaPontos(3000);
+  setTimeout(() => mensagem("Bola extra! Fase bônus: pontos em dobro", 2.6), 1400);
+  ev.hud();
+}
+function perdeuBola() {
+  if (tempo < salvaAte) { mensagem("Bola salva!", 1.6); prepararBola(); return; }
+  bolas--; ev.hud(); ev.som("perdeu");
+  if (bolas <= 0) {
+    estado = "fim"; tFim = tempo;
+    if (pontos > recorde) { recorde = pontos; ev.salvaRecorde && ev.salvaRecorde(); }
+  } else prepararBola();
+}
+
+/* ---------- Coisas que andam com o relógio (fora da física fina) ---------- */
+function atualiza(dt) {
+  for (const s of segs) if (s.flash > 0) s.flash -= dt;
+  for (const b of trombetas) if (b.flash > 0) b.flash -= dt;
+  for (const t of torres) if (t.flash > 0) t.flash -= dt;
+  if (raabe.flash > 0) raabe.flash -= dt;
+  if (tremor > 0) tremor -= dt;
+  for (const m of msgs) m.t -= dt;
+  msgs = msgs.filter(m => m.t > 0);
+
+  if (muralha === "caindo") {
+    tQueda += dt;
+    for (const p of pedras) {
+      if (p.y < p.chao) { p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; }
+    }
+    if (tQueda > 1.3) {
+      muralha = "caida"; mult = 2; bonusFim = tempo + 25;
+      raabe.ativa = true; raabe.salva = false;
+    }
+  } else if (muralha === "caida" && tempo > bonusFim) {
+    // a cidade só volta quando a bolinha está longe dela
+    const d = Math.hypot(bola.x - cidade.x, bola.y - cidade.y);
+    if (estado !== "jogo" || d > cidade.r + BR + 24) {
+      muralha = "de pe"; mult = 1; raabe.ativa = false; pedras = [];
+      dia = 0; rodada++; acum = 0; angAnt = null;
+      torres.forEach(t => t.acesa = false);
+      G = Math.min(1350, 1050 * (1 + 0.06 * (rodada - 1)));   // cada rodada um pouco mais rápida
+      mensagem(`Rodada ${rodada}: nova cidade, de novo 7 dias`, 2.8);
+      ev.hud();
+    }
+  }
+}
+
+/* =====================================================================
+   PARTE DO NAVEGADOR: desenho, toque, teclado e som
+   ===================================================================== */
+if (typeof window !== "undefined") {
+  const tela = document.getElementById("tela");
+  const ctx = tela.getContext("2d");
+  const palco = document.getElementById("palco");
+  const cartao = document.getElementById("cartao");
+  const hPontos = document.getElementById("hPontos"), hBolas = document.getElementById("hBolas");
+  const hDiaTxt = document.getElementById("hDiaTxt"), hDias = document.getElementById("dias");
+  for (let i = 0; i < 7; i++) hDias.appendChild(document.createElement("span"));
+  let escala = 1, dpr = 1;
+
+  try { recorde = +localStorage.getItem("jerico_recorde") || 0; } catch (e) {}
+  ev.salvaRecorde = () => { try { localStorage.setItem("jerico_recorde", String(recorde)); } catch (e) {} };
+
+  ev.hud = () => {
+    hPontos.textContent = pontos.toLocaleString("pt-BR");
+    hBolas.textContent = Math.max(0, bolas);
+    hDiaTxt.textContent = muralha === "de pe" ? `Dia ${dia} de 7` : "Bônus!";
+    [...hDias.children].forEach((s, i) => s.classList.toggle("on", i < dia || muralha !== "de pe"));
+  };
+
+  // Algumas janelas (como a prévia dentro de um app) dizem ter mais altura do que a tela mostra.
+  // Por isso usamos o menor valor entre a janela, a parte visível e a própria tela do aparelho.
+  function areaVisivel() {
+    const vv = window.visualViewport, sc = window.screen || {};
+    const w = Math.min(window.innerWidth, vv ? vv.width : 1e9, sc.width || 1e9);
+    const h = Math.min(window.innerHeight, vv ? vv.height : 1e9, sc.availHeight || sc.height || 1e9);
+    return [w, h];
+  }
+  function redimensiona() {
+    const hud = document.getElementById("hud").getBoundingClientRect().height;
+    const [vw, vh] = areaVisivel();
+    const aw = vw, ah = vh - hud - 10;
+    document.querySelector("#cartao .caixa").style.maxHeight = Math.round(vh * 0.84) + "px";
+    escala = Math.min(aw / W, ah / H);
+    dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    tela.style.width = (W * escala) + "px"; tela.style.height = (H * escala) + "px";
+    tela.width = Math.round(W * escala * dpr); tela.height = Math.round(H * escala * dpr);
+  }
+  window.addEventListener("resize", redimensiona);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", redimensiona);
+  redimensiona();
+
+  /* ---------- Som (sintetizado, sem arquivos) ---------- */
+  let ac = null, somLigado = true;
+  function iniciaAudio() {
+    if (ac) { if (ac.state === "suspended") ac.resume(); return; }
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; }
+  }
+  function tom(f, dur, tipo = "sine", vol = 0.15, f2 = null, atraso = 0) {
+    if (!ac || !somLigado) return;
+    const t0 = ac.currentTime + atraso, o = ac.createOscillator(), g = ac.createGain();
+    o.type = tipo; o.frequency.setValueAtTime(f, t0);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + dur);
+    g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function ruido(dur, vol = 0.3) {
+    if (!ac || !somLigado) return;
+    const n = Math.floor(ac.sampleRate * dur), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2);
+    const s = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter();
+    fl.type = "lowpass"; fl.frequency.value = 500;
+    s.buffer = buf; g.gain.value = vol; s.connect(fl); fl.connect(g); g.connect(ac.destination); s.start();
+  }
+  // o "shofar" (trombeta de chifre): onda dente-de-serra que sobe de tom
+  function shofar() {
+    if (!ac || !somLigado) return;
+    const t0 = ac.currentTime, o = ac.createOscillator(), g = ac.createGain(), fl = ac.createBiquadFilter();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(196, t0);
+    o.frequency.linearRampToValueAtTime(262, t0 + 0.18); o.frequency.setValueAtTime(262, t0 + 0.5);
+    o.frequency.linearRampToValueAtTime(392, t0 + 0.62);
+    fl.type = "lowpass"; fl.frequency.value = 1400;
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.05);
+    g.gain.setValueAtTime(0.12, t0 + 0.75); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.95);
+    o.connect(fl); fl.connect(g); g.connect(ac.destination); o.start(t0); o.stop(t0 + 1);
+  }
+  ev.som = (q) => {
+    if (q === "lanca") tom(140, 0.25, "triangle", 0.2, 400);
+    else if (q === "sling") tom(500, 0.06, "square", 0.06);
+    else if (q === "trombeta") tom(660, 0.08, "square", 0.07, 880);
+    else if (q === "torre") tom(880, 0.1, "triangle", 0.12);
+    else if (q === "shofar") shofar();
+    else if (q === "queda") { ruido(1.4, 0.5); tom(90, 1.2, "sawtooth", 0.12, 40); }
+    else if (q === "raabe") { [523, 659, 784, 1047].forEach((f, i) => tom(f, 0.25, "triangle", 0.12, null, i * 0.09)); }
+    else if (q === "perdeu") tom(300, 0.5, "sine", 0.15, 90);
+    else if (q === "alavanca") tom(110, 0.04, "triangle", 0.08);
+  };
+
+  /* ---------- Toque e teclado ---------- */
+  const jogo = document.getElementById("jogo");
+  const toques = new Map();         // id do dedo → "E" ou "D"
+  const teclas = { E: false, D: false, lanca: false };
+  function aplicaControles() {
+    const lados = [...toques.values()];
+    const e = teclas.E || lados.includes("E"), d = teclas.D || lados.includes("D");
+    if (e && !alavancas[0].ativo || d && !alavancas[1].ativo) ev.som("alavanca");
+    alavancas[0].ativo = e; alavancas[1].ativo = d;
+    const segurando = teclas.lanca || toques.size > 0;
+    if (estado === "pronta" && !pausado) {
+      if (segurando) carregando = true;
+      else if (carregando) lancar();
+    }
+    if (!segurando) carregando = false;
+  }
+  jogo.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button")) return;
+    e.preventDefault(); iniciaAudio();
+    if (estado === "fim") { if (tempo - tFim > 0.8) novaPartida(); return; }
+    const ret = tela.getBoundingClientRect();
+    toques.set(e.pointerId, e.clientX < ret.left + ret.width / 2 ? "E" : "D");
+    aplicaControles();
+  });
+  const solta = (e) => { if (toques.delete(e.pointerId)) aplicaControles(); };
+  jogo.addEventListener("pointerup", solta);
+  jogo.addEventListener("pointercancel", solta);
+  jogo.addEventListener("contextmenu", (e) => e.preventDefault());
+
+  const mapa = { ArrowLeft: "E", KeyZ: "E", ShiftLeft: "E", ArrowRight: "D", KeyM: "D", Slash: "D", ShiftRight: "D", Space: "lanca", ArrowDown: "lanca", Enter: "lanca" };
+  window.addEventListener("keydown", (e) => {
+    const k = mapa[e.code]; if (!k || e.repeat) return;
+    e.preventDefault(); iniciaAudio();
+    if (estado === "fim" && k === "lanca") { novaPartida(); return; }
+    teclas[k] = true; aplicaControles();
+  });
+  window.addEventListener("keyup", (e) => { const k = mapa[e.code]; if (k) { teclas[k] = false; aplicaControles(); } });
+
+  /* ---------- Cartão e botões ---------- */
+  function abreCartao() { cartao.classList.remove("escondido"); pausado = true; toques.clear(); aplicaControles(); }
+  function fechaCartao() {
+    cartao.classList.add("escondido"); pausado = false; iniciaAudio();
+    if (estado === "menu") novaPartida();
+    document.getElementById("btnComecar").textContent = "Continuar";
+  }
+  document.getElementById("btnComecar").addEventListener("click", fechaCartao);
+  cartao.addEventListener("click", (e) => { if (e.target === cartao) fechaCartao(); });
+  document.getElementById("btnAjuda").addEventListener("click", abreCartao);
+  const btnSom = document.getElementById("btnSom");
+  btnSom.addEventListener("click", () => { somLigado = !somLigado; btnSom.style.opacity = somLigado ? 1 : 0.4; iniciaAudio(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden && estado !== "menu") abreCartao(); });
+
+  /* ---------- Desenho ---------- */
+  const estrelas = Array.from({ length: 40 }, () => ({ x: 20 + Math.random() * 340, y: 10 + Math.random() * 170, r: Math.random() * 1.3 + 0.3 }));
+
+  function caminhoMesa() {
+    ctx.beginPath();
+    ctx.moveTo(15, 505);
+    ctx.lineTo(15, 190);
+    ctx.arc(ARCO.x, ARCO.y, ARCO.r, Math.PI, 2 * Math.PI);
+    ctx.lineTo(388, 720); ctx.lineTo(15, 720);
+    ctx.closePath();
+  }
+
+  function desenhaFundo() {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#1a2847"); g.addColorStop(0.35, "#3b3f5e"); g.addColorStop(0.62, "#8c6b45"); g.addColorStop(1, "#b88d55");
+    ctx.save(); caminhoMesa(); ctx.clip();
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#fff";
+    for (const s of estrelas) { ctx.globalAlpha = 0.35 + 0.35 * Math.sin(tempo * 2 + s.x); ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    // dunas ao fundo
+    ctx.fillStyle = "rgba(60,40,25,.25)";
+    ctx.beginPath(); ctx.moveTo(15, 470); ctx.quadraticCurveTo(120, 420, 200, 455); ctx.quadraticCurveTo(290, 490, 358, 440); ctx.lineTo(358, 720); ctx.lineTo(15, 720); ctx.fill();
+    // áreas fora do jogo, embaixo das guias
+    ctx.fillStyle = "rgba(10,12,24,.55)";
+    ctx.beginPath(); ctx.moveTo(15, 505); ctx.lineTo(118.5, 602); ctx.lineTo(118.5, 720); ctx.lineTo(15, 720); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(358, 505); ctx.lineTo(254.5, 602); ctx.lineTo(254.5, 720); ctx.lineTo(358, 720); ctx.fill();
+    // canaleta de lançamento
+    ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(358, 300, 30, 400);
+    ctx.restore();
+  }
+
+  function desenhaAnelPassos() {
+    // 28 "passos" em volta da cidade: acendem conforme a soma dos ângulos
+    const n = 28, R = cidade.r + 26, feitos = Math.abs(acum) / (2 * Math.PI) * n, sentido = acum < 0 ? -1 : 1;
+    for (let k = 0; k < n; k++) {
+      const a = -Math.PI / 2 + sentido * k * 2 * Math.PI / n;
+      const x = cidade.x + R * Math.cos(a), y = cidade.y + R * Math.sin(a);
+      ctx.fillStyle = k < feitos ? "#ffd34d" : "rgba(255,240,210,.18)";
+      ctx.beginPath(); ctx.ellipse(x, y, 3.2, 2.2, a, 0, 7); ctx.fill();
+    }
+  }
+
+  function desenhaCidade() {
+    const { x, y, r } = cidade;
+    if (muralha === "de pe") {
+      // muralha
+      ctx.fillStyle = "#9c7a4c"; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+      ctx.fillStyle = "#b5925e"; ctx.beginPath(); ctx.arc(x, y, r - 9, 0, 7); ctx.fill();
+      // ameias
+      ctx.fillStyle = "#7d5e37";
+      for (let k = 0; k < 24; k++) {
+        const a = k * Math.PI * 2 / 24;
+        ctx.save(); ctx.translate(x + (r - 3) * Math.cos(a), y + (r - 3) * Math.sin(a)); ctx.rotate(a);
+        ctx.fillRect(-3, -3, 6, 6); ctx.restore();
+      }
+      // casinhas dentro
+      ctx.fillStyle = "#d9c08f";
+      [[-18, -12], [6, -20], [16, 4], [-14, 12], [-2, -2]].forEach(([dx, dy]) => ctx.fillRect(x + dx - 6, y + dy - 5, 12, 10));
+      ctx.fillStyle = "#5b4128";
+      [[-18, -12], [6, -20], [16, 4], [-14, 12], [-2, -2]].forEach(([dx, dy]) => ctx.fillRect(x + dx - 1.5, y + dy, 3, 4));
+      // a janela de Raabe no muro, com o cordão vermelho (Js 2:15-18)
+      const ar = 0.55, jx = x + (r - 4) * Math.cos(ar), jy = y + (r - 4) * Math.sin(ar);
+      ctx.fillStyle = "#3a2716"; ctx.fillRect(jx - 3, jy - 3, 6, 6);
+      ctx.strokeStyle = "#d62828"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(jx, jy); ctx.quadraticCurveTo(jx + 6, jy + 8, jx + 3, jy + 16); ctx.stroke();
+      // torres
+      for (const t of torres) {
+        ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.a);
+        const brilho = t.flash > 0 || t.acesa;
+        if (brilho) { ctx.shadowColor = "#ffd34d"; ctx.shadowBlur = 12; }
+        ctx.fillStyle = t.flash > 0 ? "#fff3b0" : t.acesa ? "#ffd34d" : "#c9a467";
+        ctx.fillRect(-10, -10, 20, 20);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#6e5131"; ctx.fillRect(-10, -10, 20, 4); ctx.fillRect(-3, -2, 6, 7);
+        ctx.restore();
+      }
+    } else {
+      // ruínas e casa de Raabe
+      for (const p of pedras) {
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.globalAlpha = muralha === "caida" ? 0.55 : 1;
+        ctx.fillStyle = "#9c7a4c"; ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.8);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+      if (muralha === "caindo") {
+        ctx.fillStyle = `rgba(210,180,130,${Math.max(0, 0.5 - tQueda * 0.35)})`;
+        ctx.beginPath(); ctx.arc(x, y, r + tQueda * 60, 0, 7); ctx.fill();
+      }
+      if (raabe.ativa) {
+        const brilho = !raabe.salva ? 0.5 + 0.5 * Math.sin(tempo * 6) : 0;
+        ctx.save(); ctx.translate(raabe.x, raabe.y);
+        ctx.shadowColor = raabe.salva ? "#7dff9a" : "#ff6b6b"; ctx.shadowBlur = 8 + 10 * brilho;
+        ctx.fillStyle = raabe.salva ? "#e6ffe9" : "#f0dcb0";
+        ctx.fillRect(-14, -8, 28, 20);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = "#8a4b2a"; ctx.beginPath(); ctx.moveTo(-17, -8); ctx.lineTo(0, -20); ctx.lineTo(17, -8); ctx.fill();
+        ctx.fillStyle = "#3a2716"; ctx.fillRect(4, -3, 7, 7);
+        ctx.strokeStyle = "#d62828"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(10, 3); ctx.quadraticCurveTo(15, 10, 11, 18); ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  function desenhaTrombetas() {
+    for (const b of trombetas) {
+      ctx.save(); ctx.translate(b.x, b.y);
+      const g = ctx.createRadialGradient(-5, -5, 2, 0, 0, b.r);
+      g.addColorStop(0, b.flash > 0 ? "#fffbe0" : "#ffe28a"); g.addColorStop(1, b.flash > 0 ? "#ffcf3a" : "#b7791f");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, b.r, 0, 7); ctx.fill();
+      ctx.strokeStyle = "#5a3a10"; ctx.lineWidth = 2; ctx.stroke();
+      // desenho de um chifre (shofar) dentro
+      ctx.strokeStyle = "#5a3a10"; ctx.lineWidth = 3; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-9, 5); ctx.quadraticCurveTo(-2, 8, 4, 0); ctx.quadraticCurveTo(7, -5, 10, -8); ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(10, -8, 3, 0, 7); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function desenhaParedes() {
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#f2e3bf"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(15, 505); ctx.lineTo(15, 190); ctx.arc(ARCO.x, ARCO.y, ARCO.r, Math.PI, 2 * Math.PI); ctx.lineTo(388, 700); ctx.stroke();
+    ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(358, 300); ctx.lineTo(358, 700); ctx.lineTo(388, 700); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(15, 505); ctx.lineTo(118.5, 602); ctx.moveTo(358, 505); ctx.lineTo(254.5, 602); ctx.stroke();
+    // estilingues
+    slings.forEach(([p1, p2, p3], i) => {
+      ctx.fillStyle = "#6d4c2f"; ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p2); ctx.lineTo(...p3); ctx.closePath(); ctx.fill();
+      const s = segs.find(q => q.tipo === "sling" && q.ax === p1[0] && q.ay === p1[1]);
+      ctx.strokeStyle = s && s.flash > 0 ? "#fff3b0" : "#e0b25a"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(...p1); ctx.lineTo(...p3); ctx.stroke();
+    });
+  }
+
+  function desenhaAlavancas() {
+    for (const f of alavancas) {
+      const c = Math.cos(f.a), s = Math.sin(f.a), nx = -s, ny = c;
+      const tx = f.px + f.len * c, ty = f.py + f.len * s;
+      ctx.fillStyle = "#f4e6c4"; ctx.strokeStyle = "#7a4f22"; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(f.px + nx * f.r0, f.py + ny * f.r0);
+      ctx.lineTo(tx + nx * f.r1, ty + ny * f.r1);
+      ctx.arc(tx, ty, f.r1, f.a + Math.PI / 2, f.a - Math.PI / 2, true);
+      ctx.lineTo(f.px - nx * f.r0, f.py - ny * f.r0);
+      ctx.arc(f.px, f.py, f.r0, f.a - Math.PI / 2, f.a + Math.PI / 2, true);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#b7791f"; ctx.beginPath(); ctx.arc(f.px, f.py, 4, 0, 7); ctx.fill();
+    }
+  }
+
+  function desenhaLancador() {
+    const topo = LANCA.y + BR + (estado === "pronta" ? carga * 14 : 0);
+    ctx.strokeStyle = "#c9b48a"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 8; i++) { const yy = topo + i * (712 - topo) / 8; ctx.lineTo(i % 2 ? 380 : 366, yy); }
+    ctx.stroke();
+    ctx.fillStyle = "#b7791f"; ctx.fillRect(362, topo - 2, 22, 4);
+  }
+
+  function desenhaBola() {
+    if (estado === "fim") return;
+    const g = ctx.createRadialGradient(bola.x - 3, bola.y - 3, 1, bola.x, bola.y, BR);
+    g.addColorStop(0, "#ffffff"); g.addColorStop(0.5, "#cfd6e0"); g.addColorStop(1, "#6b7686");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bola.x, bola.y, BR, 0, 7); ctx.fill();
+  }
+
+  function desenhaTextos() {
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    if (msgs.length) {
+      const m = msgs[msgs.length - 1], a = Math.min(1, m.t / 0.4, (m.dur - m.t) / 0.2 + 0.2);
+      ctx.globalAlpha = Math.max(0, a);
+      ctx.font = "bold 15px system-ui, sans-serif";
+      const w = Math.min(340, ctx.measureText(m.txt).width + 24);
+      ctx.fillStyle = "rgba(20,14,8,.72)"; ctx.fillRect(CX - w / 2, 418, w, 30);
+      ctx.fillStyle = "#ffe7a8"; ctx.fillText(m.txt, CX, 433, 330);
+      ctx.globalAlpha = 1;
+    }
+    if (muralha === "caida") {
+      const resta = Math.max(0, bonusFim - tempo);
+      ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(90, 48, 193, 10);
+      ctx.fillStyle = "#ffd34d"; ctx.fillRect(90, 48, 193 * resta / 25, 10);
+      ctx.font = "bold 13px system-ui, sans-serif"; ctx.fillStyle = "#ffe7a8";
+      ctx.fillText(`BÔNUS ×2   ${Math.ceil(resta)} s`, CX, 72);
+    }
+    if (estado === "pronta" && !pausado) {
+      ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "rgba(255,240,210,.9)";
+      ctx.fillText("Segure e solte para lançar", CX, 690);
+    }
+    if (estado === "fim") {
+      ctx.fillStyle = "rgba(10,14,28,.8)"; ctx.fillRect(40, 250, 293, 190);
+      ctx.fillStyle = "#ffe7a8"; ctx.font = "bold 24px system-ui, sans-serif"; ctx.fillText("Fim de jogo", CX, 290);
+      ctx.font = "16px system-ui, sans-serif"; ctx.fillStyle = "#f3e9d2";
+      ctx.fillText(`Pontos: ${pontos.toLocaleString("pt-BR")}`, CX, 330);
+      ctx.fillText(`Recorde: ${recorde.toLocaleString("pt-BR")}`, CX, 356);
+      ctx.fillText(`Muralhas derrubadas: ${derrubadas}`, CX, 382);
+      ctx.font = "14px system-ui, sans-serif"; ctx.fillStyle = "#ffd34d";
+      ctx.fillText("Toque para jogar de novo", CX, 416);
+    }
+  }
+
+  function desenha() {
+    ctx.setTransform(escala * dpr, 0, 0, escala * dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (tremor > 0) ctx.translate((Math.random() - 0.5) * 8 * tremor, (Math.random() - 0.5) * 8 * tremor);
+    desenhaFundo();
+    if (muralha === "de pe") desenhaAnelPassos();
+    desenhaCidade();
+    desenhaTrombetas();
+    desenhaParedes();
+    desenhaLancador();
+    desenhaAlavancas();
+    desenhaBola();
+    desenhaTextos();
+  }
+
+  /* ---------- Laço principal ---------- */
+  let ultimo = performance.now(), sobra = 0;
+  function quadro(agora) {
+    let dt = Math.min(0.05, (agora - ultimo) / 1000); ultimo = agora;
+    if (!pausado) {
+      sobra += dt;
+      let n = 0;
+      while (sobra >= DT && n < 30) { passo(DT); sobra -= DT; n++; }
+      atualiza(dt);
+    }
+    desenha();
+    requestAnimationFrame(quadro);
+  }
+  // Se a página for atualizada com uma versão nova, a partida continua de onde estava
+  const hot = window.claude && window.claude.hot;
+  if (hot) {
+    hot.snapshot(() => ({ pontos, bolas, dia, rodada, derrubadas, comecou: estado !== "menu" }));
+    hot.ready((d) => {
+      if (d && d.comecou) {
+        novaPartida();
+        pontos = d.pontos | 0; bolas = Math.max(1, d.bolas | 0); dia = Math.min(6, d.dia | 0);
+        rodada = Math.max(1, d.rodada | 0); derrubadas = d.derrubadas | 0;
+        cartao.classList.add("escondido"); pausado = false;
+        document.getElementById("btnComecar").textContent = "Continuar";
+      }
+      ev.hud();
+    });
+  }
+  ev.hud();
+  requestAnimationFrame(quadro);
+}
+</script>
+</body>
+</html>
