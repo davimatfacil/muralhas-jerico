@@ -1,6 +1,6 @@
 # Muralhas de Jericó
 
-Pinball bíblico baseado em **Josué 6**, feito em HTML, CSS e JavaScript puro, num arquivo só. Funciona no celular (toque nas metades da tela) e no computador (setas ou Z e M).
+Pinball bíblico baseado em **Josué 6**, feito em HTML, CSS e JavaScript puro, num arquivo só. Funciona no celular (toque nas metades da tela) e no computador também (setas ou Z e M).
 
 **Jogar:** abra o `index.html` no navegador ou use a página do GitHub Pages deste repositório.
 
