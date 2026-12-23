@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d1626">
 <title>Muralhas de Jericó: pinball de Josué 6</title>
-<meta name="claude:search" content="Jogo de pinball bíblico para celular e computador, baseado em Josué 6. A bolinha dá voltas ao redor da cidade murada de Jericó, acerta torres e trombetas; a cada volta passa um dia e no sétimo dia a muralha cai e começa uma fase bônus com a casa de Raabe. Mesa noturna no deserto, com alavancas controladas por toque ou teclado. Também conhecido como fliperama ou jogo de bolinha.">
+<meta name="claude:search" content="Jogo de pinball bíblico para celular e computador, baseado em Josué 6. A bolinha dá voltas ao redor da cidade murada de Jericó, acerta torres e trombetas; são três fases: seis dias com uma volta cada, o sétimo dia com sete voltas e o resgate da família de Raabe antes do tempo acabar. Mesa noturna no deserto, com alavancas controladas por toque ou teclado. Também conhecido como fliperama ou jogo de bolinha.">
 <style>
   html, body { margin: 0; height: 100%; background: #0d1626; color: #f3e9d2;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
@@ -19,6 +19,8 @@
   #dias { display: flex; gap: 3px; margin-top: 3px; }
   #dias span { width: 10px; height: 10px; border-radius: 2px; background: #3a4560; display: inline-block; }
   #dias span.on { background: #ffd34d; box-shadow: 0 0 6px #ffd34d; }
+  #dias span.on2 { background: #ff9f43; box-shadow: 0 0 6px #ff9f43; }
+  #dias span.on3 { background: #ff6b6b; box-shadow: 0 0 6px #ff6b6b; }
   #hud button { background: #26324d; color: #f3e9d2; border: 1px solid #4a5675; border-radius: 8px;
     font-size: 16px; width: 36px; height: 34px; padding: 0; cursor: pointer; }
   #palco { flex: 1; width: 100%; display: flex; align-items: flex-start; justify-content: center; }
@@ -51,7 +53,7 @@
 <div id="jogo">
   <div id="hud">
     <div class="bloco"><span class="rot">Pontos</span><span class="val" id="hPontos">0</span></div>
-    <div class="bloco"><span class="rot" id="hDiaTxt">Dia 0 de 7</span><div id="dias"></div></div>
+    <div class="bloco"><span class="rot" id="hDiaTxt">Fase 1 · Dia 0 de 6</span><div id="dias"></div></div>
     <div class="bloco"><span class="rot">Bolas</span><span class="val" id="hBolas">3</span></div>
     <button id="btnSom" aria-label="Ligar ou desligar o som">♪</button>
     <button id="btnAjuda" aria-label="Como jogar">?</button>
@@ -71,17 +73,19 @@
       <li><b>No celular:</b> toque na metade esquerda da tela para mexer a alavanca da esquerda, e na metade direita para a da direita.</li>
       <li><b>No computador:</b> setas ← e → (ou as teclas Z e M).</li>
       <li><b>Lançar a bolinha:</b> segure o dedo na tela (ou a barra de espaço) e solte. Quanto mais tempo segurar, mais forte ela sai.</li>
-      <li><b>Dar a volta:</b> faça a bolinha rodear a cidade. O anel de passos em volta da muralha vai acendendo, e cada volta completa conta um dia.</li>
+      <li><b>Dar a volta:</b> faça a bolinha rodear a cidade. O anel de passos em volta da muralha vai acendendo e mostra quanto falta para completar a volta.</li>
+      <li><b>Fase 1, seis dias:</b> cada volta completa conta um dia.</li>
+      <li><b>Fase 2, sétimo dia:</b> a bolinha fica mais rápida e você precisa dar 7 voltas. Se a bolinha cair, as voltas do dia recomeçam.</li>
+      <li><b>Fase 3, resgate:</b> a muralha cai e você tem 30 segundos para acertar 3 vezes a casa de Raabe, a do <span class="cordao">cordão vermelho</span>, que se move. Cada acerto salva uma parte da família: o pai, a mãe e os irmãos (Josué 6:23). Os pontos valem em dobro.</li>
       <li><b>As 7 torres:</b> acerte as torres da muralha para ganhar pontos. Acendendo as sete, você ganha um bônus.</li>
-      <li><b>Sétimo dia:</b> a muralha cai e começa a fase bônus: 25 segundos com pontos em dobro. Acerte a casa de Raabe, a do <span class="cordao">cordão vermelho</span>, para salvar a família dela.</li>
-      <li>Você tem 3 bolinhas. Se a bolinha cair logo depois do lançamento, ela volta.</li>
+      <li>Você tem 3 bolinhas e ganha mais uma quando a muralha cai. Se a bolinha cair logo depois do lançamento, ela volta.</li>
     </ul>
 
     <details>
     <summary>A história (Josué 6)</summary>
     <p>Deus mandou Josué e o povo rodearem Jericó uma vez por dia, durante seis dias, com sete sacerdotes tocando trombetas de chifre de carneiro à frente da arca. No sétimo dia, deram sete voltas. Os sacerdotes tocaram, o povo gritou e a muralha caiu (Josué 6:2-5 e 6:15-20).</p>
     <p>Raabe, que tinha escondido os espias e amarrado um <span class="cordao">cordão vermelho</span> na janela, foi salva com toda a sua família (Josué 2:18 e 6:22-25).</p>
-    <p>No jogo, cada volta vale um dia, para a partida não ficar longa demais.</p>
+    <p>O jogo segue essa ordem: seis dias com uma volta cada, o sétimo dia com sete voltas e o resgate de Raabe. Depois disso o jogo termina, porque Josué amaldiçoou quem reconstruísse Jericó (Josué 6:26).</p>
     <p class="licao"><b>Para pensar:</b> Hebreus 11:30 diz que foi pela fé que os muros de Jericó caíram, depois de rodeados por sete dias. O plano parecia estranho, mas o povo confiou e obedeceu.</p>
     </details>
     <p class="sub" style="margin-top:10px">Toque fora deste cartão ou em Começar para jogar.</p>
@@ -156,7 +160,8 @@ for (let k = 0; k < 7; k++) {
   const a = -Math.PI / 2 + k * 2 * Math.PI / 7;
   torres.push({ a, x: cidade.x + (cidade.r + 2) * Math.cos(a), y: cidade.y + (cidade.r + 2) * Math.sin(a), r: 10, acesa: false, flash: 0 });
 }
-const raabe = { x: cidade.x, y: cidade.y, r: 16, ativa: false, salva: false, flash: 0 };
+const raabe = { x: cidade.x, y: cidade.y, r: 15, ativa: false, salva: false, flash: 0, acertos: 0 };
+const FAMILIA = ["o pai", "a mãe", "os irmãos"];   // Js 6:23
 
 /* ---------- Alavancas (flippers) ---------- */
 function criaAlavanca(px, py, repouso, cima) {
@@ -169,9 +174,12 @@ const alavancas = [
 
 /* ---------- Estado do jogo ---------- */
 const bola = { x: LANCA.x, y: LANCA.y, vx: 0, vy: 0 };
-let estado = "menu";      // menu | pronta | jogo | fim
+let estado = "menu";      // menu | pronta | jogo | fim | vitoria
 let pausado = true;
 let pontos = 0, bolas = 3, dia = 0, rodada = 1, recorde = 0;
+let fase = 1;            // 1 = seis dias, 2 = sétimo dia, 3 = resgate de Raabe
+let voltasHoje = 0;      // voltas no sétimo dia (precisa de 7)
+const RESGATE = 30;      // segundos para salvar a família de Raabe
 let mult = 1;
 let muralha = "de pe";    // de pe | caindo | caida
 let tQueda = 0, bonusFim = 0, salvaAte = 0, tempo = 0, paradoT = 0, tremor = 0;
@@ -189,7 +197,7 @@ function mensagem(txt, dur = 2.4) { msgs.push({ txt, t: dur, dur }); if (msgs.le
 function somaPontos(p) { pontos += p * mult; ev.hud(); }
 
 function novaPartida() {
-  pontos = 0; bolas = 3; dia = 0; rodada = 1; mult = 1; G = 1050;
+  pontos = 0; bolas = 3; dia = 0; rodada = 1; mult = 1; G = 1050; fase = 1; voltasHoje = 0;
   muralha = "de pe"; pedras = []; raabe.ativa = false; raabe.salva = false; derrubadas = 0;
   torres.forEach(t => t.acesa = false);
   acum = 0; angAnt = null; msgs = [];
@@ -322,11 +330,26 @@ function passo(dt) {
     }
     contaVolta();
   } else if (raabe.ativa) {
+    // a casa de Raabe anda de um lado para o outro (seno): alvo em movimento
+    raabe.x = cidade.x + 45 * Math.sin(tempo * 1.2);
+    raabe.y = cidade.y + 12 * Math.sin(tempo * 2.4);
     const c = colideCirculo(raabe, 0.6);
-    if (c && !raabe.salva) {
+    if (c && !raabe.salva && raabe.flash <= 0) {
+      // são 3 acertos: o pai, a mãe e os irmãos de Raabe (Js 6:23)
+      raabe.acertos++; raabe.flash = 0.6; somaPontos(1000);
+      if (raabe.acertos < 3) {
+        mensagem(`Você salvou ${FAMILIA[raabe.acertos - 1]} de Raabe! Faltam ${3 - raabe.acertos}`, 2.2);
+        ev.som("torre");
+      }
+    }
+    if (c && !raabe.salva && raabe.acertos >= 3) {
       raabe.salva = true; raabe.flash = 1.5; somaPontos(5000);
-      mensagem("Família de Raabe salva! (Js 6:25) +5000", 3);
+      // bônus final: bolas que sobraram e segundos que sobraram
+      const sobra = Math.max(0, Math.ceil(bonusFim - tempo));
+      pontos += bolas * 2000 + sobra * 100;
+      mensagem("Família de Raabe salva! (Js 6:25)", 3);
       ev.som("raabe");
+      fimDeJogo(true);
     }
   }
 
@@ -366,11 +389,22 @@ function contaVolta() {
   }
 }
 function completarVolta() {
-  dia++;
-  somaPontos(400 * dia);
   ev.som("shofar");
-  if (dia >= 7) derrubarMuralha();
-  else mensagem(`Dia ${dia}: uma volta ao redor da cidade`);
+  if (fase === 1) {
+    // FASE 1: seis dias, uma volta por dia (Js 6:3)
+    dia++;
+    somaPontos(400 * dia);
+    if (dia >= 6) {
+      fase = 2; voltasHoje = 0; G = 1250;      // a bolinha fica mais rápida
+      mensagem("Fase 2: sétimo dia! Dê 7 voltas sem deixar cair (Js 6:15)", 3.4);
+    } else mensagem(`Dia ${dia}: uma volta ao redor da cidade`);
+  } else if (fase === 2) {
+    // FASE 2: sete voltas no mesmo dia (Js 6:4, 15)
+    voltasHoje++;
+    somaPontos(700 * voltasHoje);
+    if (voltasHoje >= 7) { dia = 7; derrubarMuralha(); }
+    else mensagem(`Sétimo dia: volta ${voltasHoje} de 7`);
+  }
   ev.hud();
 }
 function derrubarMuralha() {
@@ -388,16 +422,23 @@ function derrubarMuralha() {
     });
   }
   bolas++; somaPontos(3000);
-  setTimeout(() => mensagem("Bola extra! Fase bônus: pontos em dobro", 2.6), 1400);
+  setTimeout(() => mensagem("Fase 3: salve a família de Raabe! (Js 6:22)", 3), 1400);
+  ev.hud();
+}
+function fimDeJogo(venceu) {
+  estado = venceu ? "vitoria" : "fim"; tFim = tempo;
+  if (pontos > recorde) { recorde = pontos; ev.salvaRecorde && ev.salvaRecorde(); }
   ev.hud();
 }
 function perdeuBola() {
   if (tempo < salvaAte) { mensagem("Bola salva!", 1.6); prepararBola(); return; }
   bolas--; ev.hud(); ev.som("perdeu");
-  if (bolas <= 0) {
-    estado = "fim"; tFim = tempo;
-    if (pontos > recorde) { recorde = pontos; ev.salvaRecorde && ev.salvaRecorde(); }
-  } else prepararBola();
+  if (fase === 2 && voltasHoje > 0 && bolas > 0) {
+    voltasHoje = 0; acum = 0;
+    mensagem("A bolinha caiu: as voltas do sétimo dia recomeçam", 2.8);
+  }
+  if (bolas <= 0) fimDeJogo(false);
+  else prepararBola();
 }
 
 /* ---------- Coisas que andam com o relógio (fora da física fina) ---------- */
@@ -416,21 +457,20 @@ function atualiza(dt) {
       if (p.y < p.chao) { p.vy += 500 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; }
     }
     if (tQueda > 1.3) {
-      muralha = "caida"; mult = 2; bonusFim = tempo + 25;
-      raabe.ativa = true; raabe.salva = false;
-    }
-  } else if (muralha === "caida" && tempo > bonusFim) {
-    // a cidade só volta quando a bolinha está longe dela
-    const d = Math.hypot(bola.x - cidade.x, bola.y - cidade.y);
-    if (estado !== "jogo" || d > cidade.r + BR + 24) {
-      muralha = "de pe"; mult = 1; raabe.ativa = false; pedras = [];
-      dia = 0; rodada++; acum = 0; angAnt = null;
-      torres.forEach(t => t.acesa = false);
-      G = Math.min(1350, 1050 * (1 + 0.06 * (rodada - 1)));   // cada rodada um pouco mais rápida
-      mensagem(`Rodada ${rodada}: nova cidade, de novo 7 dias`, 2.8);
+      muralha = "caida"; mult = 2; fase = 3; bonusFim = tempo + RESGATE;
+      raabe.ativa = true; raabe.salva = false; raabe.acertos = 0;
       ev.hud();
     }
+  } else if (fase === 3 && !raabe.salva && (estado === "jogo" || estado === "pronta")) {
+    // FASE 3: o relógio só corre com a bolinha em jogo
+    if (estado === "pronta") bonusFim += dt;
+    else if (tempo > bonusFim) {
+      bolas--; ev.som("perdeu"); ev.hud();
+      if (bolas <= 0) fimDeJogo(false);
+      else { bonusFim = tempo + RESGATE; mensagem("O tempo acabou! Você perdeu uma bola, tente de novo", 2.8); }
+    }
   }
+  // Jericó não é reconstruída: Josué 6:26 amaldiçoa quem fizer isso.
 }
 
 /* =====================================================================
@@ -452,8 +492,13 @@ if (typeof window !== "undefined") {
   ev.hud = () => {
     hPontos.textContent = pontos.toLocaleString("pt-BR");
     hBolas.textContent = Math.max(0, bolas);
-    hDiaTxt.textContent = muralha === "de pe" ? `Dia ${dia} de 7` : "Bônus!";
-    [...hDias.children].forEach((s, i) => s.classList.toggle("on", i < dia || muralha !== "de pe"));
+    hDiaTxt.textContent = fase === 1 ? `Fase 1 · Dia ${dia} de 6`
+      : fase === 2 ? `Fase 2 · Volta ${voltasHoje} de 7` : "Fase 3 · Resgate";
+    [...hDias.children].forEach((s, i) => {
+      s.classList.toggle("on", fase === 1 && i < dia);
+      s.classList.toggle("on2", fase === 2 && i < voltasHoje);
+      s.classList.toggle("on3", fase === 3);
+    });
   };
 
   // Algumas janelas (como a prévia dentro de um app) dizem ter mais altura do que a tela mostra.
@@ -543,7 +588,7 @@ if (typeof window !== "undefined") {
   jogo.addEventListener("pointerdown", (e) => {
     if (e.target.closest("button")) return;
     e.preventDefault(); iniciaAudio();
-    if (estado === "fim") { if (tempo - tFim > 0.8) novaPartida(); return; }
+    if (estado === "fim" || estado === "vitoria") { if (tempo - tFim > 0.8) novaPartida(); return; }
     const ret = tela.getBoundingClientRect();
     toques.set(e.pointerId, e.clientX < ret.left + ret.width / 2 ? "E" : "D");
     aplicaControles();
@@ -557,7 +602,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("keydown", (e) => {
     const k = mapa[e.code]; if (!k || e.repeat) return;
     e.preventDefault(); iniciaAudio();
-    if (estado === "fim" && k === "lanca") { novaPartida(); return; }
+    if ((estado === "fim" || estado === "vitoria") && k === "lanca") { novaPartida(); return; }
     teclas[k] = true; aplicaControles();
   });
   window.addEventListener("keyup", (e) => { const k = mapa[e.code]; if (k) { teclas[k] = false; aplicaControles(); } });
@@ -614,7 +659,7 @@ if (typeof window !== "undefined") {
     for (let k = 0; k < n; k++) {
       const a = -Math.PI / 2 + sentido * k * 2 * Math.PI / n;
       const x = cidade.x + R * Math.cos(a), y = cidade.y + R * Math.sin(a);
-      ctx.fillStyle = k < feitos ? "#ffd34d" : "rgba(255,240,210,.18)";
+      ctx.fillStyle = k < feitos ? (fase === 2 ? "#ff9f43" : "#ffd34d") : "rgba(255,240,210,.18)";
       ctx.beginPath(); ctx.ellipse(x, y, 3.2, 2.2, a, 0, 7); ctx.fill();
     }
   }
@@ -739,7 +784,7 @@ if (typeof window !== "undefined") {
   }
 
   function desenhaBola() {
-    if (estado === "fim") return;
+    if (estado === "fim" || estado === "vitoria") return;
     const g = ctx.createRadialGradient(bola.x - 3, bola.y - 3, 1, bola.x, bola.y, BR);
     g.addColorStop(0, "#ffffff"); g.addColorStop(0.5, "#cfd6e0"); g.addColorStop(1, "#6b7686");
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(bola.x, bola.y, BR, 0, 7); ctx.fill();
@@ -756,12 +801,12 @@ if (typeof window !== "undefined") {
       ctx.fillStyle = "#ffe7a8"; ctx.fillText(m.txt, CX, 433, 330);
       ctx.globalAlpha = 1;
     }
-    if (muralha === "caida") {
+    if (fase === 3 && muralha === "caida" && estado !== "vitoria") {
       const resta = Math.max(0, bonusFim - tempo);
       ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(90, 48, 193, 10);
-      ctx.fillStyle = "#ffd34d"; ctx.fillRect(90, 48, 193 * resta / 25, 10);
+      ctx.fillStyle = resta < 8 ? "#ff6b6b" : "#ffd34d"; ctx.fillRect(90, 48, 193 * resta / RESGATE, 10);
       ctx.font = "bold 13px system-ui, sans-serif"; ctx.fillStyle = "#ffe7a8";
-      ctx.fillText(`BÔNUS ×2   ${Math.ceil(resta)} s`, CX, 72);
+      ctx.fillText(`Casa de Raabe: ${raabe.acertos} de 3 acertos · ${Math.ceil(resta)} s`, CX, 72);
     }
     if (estado === "pronta" && !pausado) {
       ctx.font = "13px system-ui, sans-serif"; ctx.fillStyle = "rgba(255,240,210,.9)";
@@ -773,9 +818,24 @@ if (typeof window !== "undefined") {
       ctx.font = "16px system-ui, sans-serif"; ctx.fillStyle = "#f3e9d2";
       ctx.fillText(`Pontos: ${pontos.toLocaleString("pt-BR")}`, CX, 330);
       ctx.fillText(`Recorde: ${recorde.toLocaleString("pt-BR")}`, CX, 356);
-      ctx.fillText(`Muralhas derrubadas: ${derrubadas}`, CX, 382);
+      ctx.fillText(`Você chegou à fase ${fase} de 3`, CX, 382);
       ctx.font = "14px system-ui, sans-serif"; ctx.fillStyle = "#ffd34d";
       ctx.fillText("Toque para jogar de novo", CX, 416);
+    }
+    if (estado === "vitoria") {
+      ctx.fillStyle = "rgba(10,14,28,.86)"; ctx.fillRect(30, 215, 313, 265);
+      ctx.fillStyle = "#ffd34d"; ctx.font = "bold 24px system-ui, sans-serif"; ctx.fillText("Jericó caiu!", CX, 252);
+      ctx.font = "15px system-ui, sans-serif"; ctx.fillStyle = "#f3e9d2";
+      ctx.fillText("A família de Raabe foi salva (Js 6:25)", CX, 284, 300);
+      ctx.font = "bold 17px system-ui, sans-serif";
+      ctx.fillText(`Pontos: ${pontos.toLocaleString("pt-BR")}`, CX, 320);
+      ctx.font = "15px system-ui, sans-serif";
+      ctx.fillText(`Recorde: ${recorde.toLocaleString("pt-BR")}`, CX, 346);
+      ctx.fillStyle = "#ffe7a8"; ctx.font = "italic 14px system-ui, sans-serif";
+      ctx.fillText("Pela fé caíram os muros de Jericó,", CX, 384, 300);
+      ctx.fillText("depois de rodeados por sete dias (Hb 11:30)", CX, 404, 300);
+      ctx.font = "14px system-ui, sans-serif"; ctx.fillStyle = "#ffd34d";
+      ctx.fillText("Toque para jogar de novo", CX, 450);
     }
   }
 
@@ -810,12 +870,13 @@ if (typeof window !== "undefined") {
   // Se a página for atualizada com uma versão nova, a partida continua de onde estava
   const hot = window.claude && window.claude.hot;
   if (hot) {
-    hot.snapshot(() => ({ pontos, bolas, dia, rodada, derrubadas, comecou: estado !== "menu" }));
+    hot.snapshot(() => ({ pontos, bolas, dia, fase, voltasHoje, comecou: estado !== "menu" }));
     hot.ready((d) => {
       if (d && d.comecou) {
         novaPartida();
-        pontos = d.pontos | 0; bolas = Math.max(1, d.bolas | 0); dia = Math.min(6, d.dia | 0);
-        rodada = Math.max(1, d.rodada | 0); derrubadas = d.derrubadas | 0;
+        pontos = d.pontos | 0; bolas = Math.max(1, d.bolas | 0);
+        // volta para o começo da fase em que estava (a 3 recomeça no sétimo dia)
+        if ((d.fase | 0) >= 2) { fase = 2; dia = 6; voltasHoje = 0; G = 1250; } else dia = Math.min(5, d.dia | 0);
         cartao.classList.add("escondido"); pausado = false;
         document.getElementById("btnComecar").textContent = "Continuar";
       }
