@@ -75,7 +75,7 @@
       <li><b>Lançar a bolinha:</b> segure o dedo na tela (ou a barra de espaço) e solte. Quanto mais tempo segurar, mais forte ela sai.</li>
       <li><b>Dar a volta:</b> faça a bolinha rodear a cidade. O anel de passos em volta da muralha vai acendendo e mostra quanto falta para completar a volta.</li>
       <li><b>Fase 1, seis dias:</b> cada volta completa conta um dia.</li>
-      <li><b>Fase 2, sétimo dia:</b> a bolinha fica mais rápida e você precisa dar 7 voltas. Se a bolinha cair, as voltas do dia recomeçam.</li>
+      <li><b>Fase 2, sétimo dia:</b> a bolinha fica mais rápida e você precisa dar 7 voltas. Você ganha uma bola extra, e se a bolinha cair só se perde a volta que estava pela metade.</li>
       <li><b>Fase 3, resgate:</b> a muralha cai e você tem 30 segundos para acertar 3 vezes a casa de Raabe, a do <span class="cordao">cordão vermelho</span>, que se move. Cada acerto salva uma parte da família: o pai, a mãe e os irmãos (Josué 6:23). Os pontos valem em dobro.</li>
       <li><b>As 7 torres:</b> acerte as torres da muralha para ganhar pontos. Acendendo as sete, você ganha um bônus.</li>
       <li>Você tem 3 bolinhas e ganha mais uma quando a muralha cai. Se a bolinha cair logo depois do lançamento, ela volta.</li>
@@ -396,7 +396,8 @@ function completarVolta() {
     somaPontos(400 * dia);
     if (dia >= 6) {
       fase = 2; voltasHoje = 0; G = 1250;      // a bolinha fica mais rápida
-      mensagem("Fase 2: sétimo dia! Dê 7 voltas sem deixar cair (Js 6:15)", 3.4);
+      bolas++;                                  // uma bola extra para o sétimo dia
+      mensagem("Fase 2: sétimo dia! Dê 7 voltas. Bola extra! (Js 6:15)", 3.4);
     } else mensagem(`Dia ${dia}: uma volta ao redor da cidade`);
   } else if (fase === 2) {
     // FASE 2: sete voltas no mesmo dia (Js 6:4, 15)
@@ -433,9 +434,10 @@ function fimDeJogo(venceu) {
 function perdeuBola() {
   if (tempo < salvaAte) { mensagem("Bola salva!", 1.6); prepararBola(); return; }
   bolas--; ev.hud(); ev.som("perdeu");
-  if (fase === 2 && voltasHoje > 0 && bolas > 0) {
-    voltasHoje = 0; acum = 0;
-    mensagem("A bolinha caiu: as voltas do sétimo dia recomeçam", 2.8);
+  if (fase === 2 && bolas > 0) {
+    // as voltas completas ficam; só a volta que estava pela metade se perde
+    acum = 0;
+    mensagem(`A bolinha caiu, mas as ${voltasHoje} voltas feitas continuam`, 2.8);
   }
   if (bolas <= 0) fimDeJogo(false);
   else prepararBola();

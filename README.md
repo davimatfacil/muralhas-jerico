@@ -11,7 +11,7 @@ Pinball bíblico baseado em **Josué 6**, feito em HTML, CSS e JavaScript puro, 
 
 O jogo tem três fases, na ordem de Josué 6:
 1. **Seis dias:** cada volta completa ao redor da cidade conta um dia (Js 6:3).
-2. **Sétimo dia:** a bolinha fica mais rápida e é preciso dar 7 voltas. Se a bolinha cair, as voltas do dia recomeçam (Js 6:4, 15).
+2. **Sétimo dia:** a bolinha fica mais rápida e é preciso dar 7 voltas. Você ganha uma bola extra, e se a bolinha cair só se perde a volta que estava pela metade (Js 6:4, 15).
 3. **Resgate de Raabe:** a muralha cai e há 30 segundos para acertar 3 vezes a casa do cordão vermelho, que se move. Cada acerto salva uma parte da família: o pai, a mãe e os irmãos (Js 6:22-25). Se o tempo acabar, você perde uma bola e o relógio recomeça.
 
 Depois do resgate o jogo termina com a tela de vitória. Jericó não é reconstruída, porque Josué amaldiçoou quem fizesse isso (Js 6:26).
